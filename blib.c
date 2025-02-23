@@ -1,7 +1,9 @@
 #include <blib.h>
 
 size_t strlen(const char *s) {
-    panic("please implement");
+    int i;
+    for(i=0;s[i]!='\0';i++);
+    return i;
 }
 
 char *strcpy(char *dst, const char *src) {

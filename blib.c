@@ -81,11 +81,11 @@ char* strsep(char** stringp, const char* delim){
     }
     int i,j;
     char *string=*stringp;
-    for(i=0;*stringp[i]!='\0';++i){
+    for(i=0;string[i]!='\0';++i){
         for(j=0;delim[j]!='\0';++j){
-	    if(*stringp[i]==delim[j]){
+	    if(string[i]==delim[j]){
 	        string[i]='\0';
-		stringp=stringp+i;
+		*stringp=(*stringp+i+1);
 		return string;
 	    }
 	}

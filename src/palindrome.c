@@ -10,7 +10,7 @@ int main() {
 	}
 	for(int a=1;a<=9;++a){
 		for(int b=0;b<=9;++b){
-			if(n==a*101+b || n==a*1001+b*110)
+			if(n==a*101+b*10 || n==a*1001+b*110)
 				flag=1;
 		}
 	}

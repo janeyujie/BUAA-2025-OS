@@ -1,9 +1,23 @@
 #!/bin/bash
 
-sed -n '8p' $1 > $2
-sed -n '32p' $1 >> $2
-sed -n '128p' $1 >> $2
-sed -n '512p' $1 >> $2
-sed -n '1024p' $1 >> $2
+i=1
+t=8
 
+> $2
+for line in 'cat $1'
+do
+	if [ $i -eq $t ]
+	then
+		cat line >> $2
+		t=$((t*4))
+	fi
+
+	if [ $i -gt 1024 ]
+	then
+		i=1024
+	fi
+	i=$((i+1))
+done
+
+	
 

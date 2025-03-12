@@ -12,9 +12,9 @@ do
 		t=$((t*4))
 	fi
 
-	if [ $i -gt 1024 ]
+	if [ $t -gt 1024 ]
 	then
-		i=1024
+		t=1024
 	fi
 	i=$((i+1))
 done

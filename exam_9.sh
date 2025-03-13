@@ -7,13 +7,12 @@ fi
 
 if [ $# -eq 1 ]
 then
-	i="$1"
-	i=$(($i+'$p'))
-	echo $i
-	sed -n '$i,$p' stderr.txt
+	p='$p'
+	sed -n "$1,$p" stderr.txt
 fi
 
 if [ $# -eq 2 ]
 then
-	sed -n '$1,$2p' stderr.txt
+	
+	sed -n "$1,$2p" stderr.txt
 fi

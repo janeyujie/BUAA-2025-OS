@@ -13,6 +13,7 @@ fi
 
 if [ $# -eq 2 ]
 then
-	
-	sed -n "$1,$2p" stderr.txt
+	i=$(($2-1))
+	p='p'	
+	sed -n "$1,$i$p" stderr.txt
 fi

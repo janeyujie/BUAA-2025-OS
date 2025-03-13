@@ -6,5 +6,5 @@ then
 	rm testfile.c
 fi
 
-ln -s testfile.c "codeSet/$1.c"
-gcc testfile.c -I./include test.out
+ln -s "codeSet/$1.c" testfile.c
+gcc testfile.c -I./include -o test.out

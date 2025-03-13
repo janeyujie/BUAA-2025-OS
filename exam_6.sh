@@ -1,3 +1,3 @@
 #!/bin/bash
 
-gcc *.c -o result/verify
+gcc result/code/*.c -o result/verify

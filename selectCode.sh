@@ -1,7 +1,7 @@
 #!/bin/bash
 
-find -name testfile.c
-if [ $? -ne 0 ]
+find -name "testfile.c"
+if [ $? -eq 0 ]
 then
 	rm testfile.c
 fi

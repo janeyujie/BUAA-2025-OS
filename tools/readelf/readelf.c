@@ -43,9 +43,11 @@ int readelf(const void *binary, size_t size) {
 	Elf32_Half sh_entry_count;
 	Elf32_Half sh_entry_size;
 	/* Exercise 1.1: Your code here. (1/2) */
-	//
+	//找到ELF的节头表
 	sh_table = binary + ehdr->e_shoff;
+	//节头表表项数
 	sh_entry_count = ehdr->e_shnum;
+	//节头表表项大小
 	sh_entry_size = ehdr->e_shentsize;
 	// For each section header, output its index and the section address.
 	// The index should start from 0.
@@ -53,6 +55,7 @@ int readelf(const void *binary, size_t size) {
 		const Elf32_Shdr *shdr;
 		unsigned int addr;
 		/* Exercise 1.1: Your code here. (2/2) */
+		//对找到的节头表做偏移，得到每个节的地址
 		shdr = (Elf32_Shdr *)(sh_table + i * sh_entry_size);
 		addr = shdr->sh_addr;
 

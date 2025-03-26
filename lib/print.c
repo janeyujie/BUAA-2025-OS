@@ -19,13 +19,14 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 	for (;;) {
 		/* scan for the next '%' */
 		/* Exercise 1.4: Your code here. (1/8) */
-		while (*fmt != '%' && *fmt != '\0'){
-			printcharc(*fmt);
-			fmt++;
+		s = fmt;
+		while (*s != '%' && *s != '\0'){
+			s++;
 		}
 		/* flush the string found so far */
 		/* Exercise 1.4: Your code here. (2/8) */
-				
+		out(data, fmt, s - fmt);
+		fmt = s;		
 		/* check "are we hitting the end?" */
 		/* Exercise 1.4: Your code here. (3/8) */
 		if (*fmt == '\0'){

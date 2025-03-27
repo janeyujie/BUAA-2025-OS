@@ -1,4 +1,5 @@
 #include <print.h>
+#include <string.h>
 
 /* forward declaration */
 static void print_char(fmt_callback_t, void *, char, int, int);
@@ -19,14 +20,14 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 	for (;;) {
 		/* scan for the next '%' */
 		/* Exercise 1.4: Your code here. (1/8) */
-		s = fmt;
-		while (*s != '%' && *s != '\0'){
-			s++;
+		const char *p = fmt;
+		while (*p != '%' && *p != '\0'){
+			p++;
 		}
 		/* flush the string found so far */
 		/* Exercise 1.4: Your code here. (2/8) */
-		out(data, fmt, s - fmt);
-		fmt = s;		
+		out(data, fmt, p - fmt);
+		fmt = p;		
 		/* check "are we hitting the end?" */
 		/* Exercise 1.4: Your code here. (3/8) */
 		if (*fmt == '\0'){
@@ -97,6 +98,23 @@ void vprintfmt(fmt_callback_t out, void *data, const char *fmt, va_list ap) {
 			}
 			print_num(out, data, num, 10, neg_flag, width, ladjust, padc, 0);
 			break;
+		case 'k':
+			s = (char *)va_arg(ap, char *);
+			print_str(out, data, s, width, ladjust);
+			out(data, " => ",4);
+			if (long_flag){
+				num = va_arg(ap, long int);
+			} else {
+				num = va_arg(ap, int);
+			}
+			
+			if (num < 0){
+				neg_flag = 1;
+				num = -num;
+			}
+			print_num(out, data, num, 10, neg_flag, width, ladjust, padc, 0);
+			break;
+				
 
 		case 'o':
 		case 'O':

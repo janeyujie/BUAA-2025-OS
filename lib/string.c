@@ -100,12 +100,12 @@ int strcmp(const char *p, const char *q) {
 
 FILE *fmemopen(FILE *stream, void *buf, const char *mode) {
 	char *str = (char *)buf;
-	if (*mode == 'w') {
+	if (*mode == "w") {
 		stream->ptr = str;
 		stream->base = str;
 		stream->end = str;
 		return stream;
-	} else if (*mode == 'a') {
+	} else if (*mode == "a") {
 		stream->base = str;
 		while (*str != '\0'){
 			str++;

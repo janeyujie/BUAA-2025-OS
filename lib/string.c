@@ -1,4 +1,6 @@
 #include <types.h>
+#include <print.h>
+#include <stream.h>
 
 void *memcpy(void *dst, const void *src, size_t n) {
 	void *dstaddr = dst;
@@ -93,5 +95,72 @@ int strcmp(const char *p, const char *q) {
 		return 1;
 	}
 
+	return 0;
+}
+
+FILE *fmemopen(FILE *stream, void *buf, const char *mode) {
+	char *str = (char *)buf;
+	if (*mode == 'w') {
+		stream->ptr = str;
+		stream->base = str;
+		stream->end = str;
+		return stream;
+	} else if (*mode == 'a') {
+		stream->base = str;
+		while (*str != '\0'){
+			str++;
+		}
+		stream->ptr = str;
+		stream->end = str;
+		return stream;
+	} else {
+		return NULL;
+	}
+}
+static int length = 0;
+void Fileoutputk (void *data, char *buf, size_t len){
+	FILE *f = (FILE *)data;
+	for (int i = 0; i < len; ++i){
+		*(f->ptr) = buf[i];
+		f->ptr++;
+	}
+	length += len;
+}
+
+int fmemprintf(FILE *stream, const char *fmt, ...) {
+	va_list ap;
+	va_start(ap, fmt);
+	length = 0;
+	vprintfmt(Fileoutputk, stream, fmt, ap);
+	va_end(ap);
+	return length;
+}
+
+int fseek(FILE *stream, long offset, int fromwhere) {
+	char *base = stream->base;
+	char *ptr = stream->ptr;
+	char *end = stream->end;
+	if (fromwhere == SEEK_SET) {
+		if (base + offset >=base && base + offset <= end) {
+			ptr = base + offset;
+			return 0;
+		}
+	} else if (fromwhere == SEEK_CUR){
+		if (ptr + offset >= base && ptr + offset <= end) {
+			ptr = ptr + offset;
+			return 0;
+		}
+	} else if (fromwhere == SEEK_END){
+		if (end + offset >= base && end + offset <= end) {
+			ptr = end + offset;
+			return 0;
+		}
+	}
+	return -1;
+}
+
+int fclose(FILE *stream) {
+	stream->end++;
+	*(stream->end) = '\0';
 	return 0;
 }

@@ -159,7 +159,6 @@ int fseek(FILE *stream, long offset, int fromwhere) {
 }
 
 int fclose(FILE *stream) {
-	stream->end++;
 	*(stream->end) = '\0';
 	return 0;
 }

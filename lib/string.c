@@ -113,9 +113,8 @@ FILE *fmemopen(FILE *stream, void *buf, const char *mode) {
 		stream->ptr = str;
 		stream->end = str;
 		return stream;
-	} else {
-		return NULL;
 	}
+	return NULL;
 }
 static int length = 0;
 void Fileoutputk (void *data, char *buf, size_t len){
@@ -123,6 +122,9 @@ void Fileoutputk (void *data, char *buf, size_t len){
 	for (int i = 0; i < len; ++i){
 		*(f->ptr) = buf[i];
 		f->ptr++;
+	}
+	if (f->ptr > f->end){
+		f->end = f->ptr;
 	}
 	length += len;
 }
@@ -137,22 +139,19 @@ int fmemprintf(FILE *stream, const char *fmt, ...) {
 }
 
 int fseek(FILE *stream, long offset, int fromwhere) {
-	char *base = stream->base;
-	char *ptr = stream->ptr;
-	char *end = stream->end;
 	if (fromwhere == SEEK_SET) {
-		if (base + offset >=base && base + offset <= end) {
-			ptr = base + offset;
+		if (stream->base + offset >= stream->base && stream->base + offset <= stream->end) {
+			stream->ptr = stream->base + offset;
 			return 0;
 		}
 	} else if (fromwhere == SEEK_CUR){
-		if (ptr + offset >= base && ptr + offset <= end) {
-			ptr = ptr + offset;
+		if (stream->ptr + offset >= stream->base && stream->ptr + offset <= stream->end) {
+			stream->ptr = stream->ptr + offset;
 			return 0;
 		}
 	} else if (fromwhere == SEEK_END){
-		if (end + offset >= base && end + offset <= end) {
-			ptr = end + offset;
+		if (stream->end + offset >= stream->base && stream->end + offset <= stream->end) {
+			stream->ptr = stream->end + offset;
 			return 0;
 		}
 	}

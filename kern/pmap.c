@@ -100,6 +100,7 @@ void page_init(void) {
 	/* Step 3: Mark all memory below `freemem` as used (set `pp_ref` to 1) */
 	/* Exercise 2.3: Your code here. (3/4) */
 	u_long used_page = PPN(PADDR(freemem));
+	//==PADDR(freemem)/PAGE_SIZE)
 	for(u_long i = 0; i < used_page; i++){
 		pages[i].pp_ref = 1;
 	}
@@ -131,16 +132,17 @@ int page_alloc(struct Page **new) {
 	/* Step 1: Get a page from free memory. If fails, return the error code.*/
 	struct Page *pp;
 	/* Exercise 2.4: Your code here. (1/2) */
-	if (LIST_EMPTY(&page_free_list)) {
+	pp = LIST_FIRST(&page_free_list);
+	if (pp == NULL) {
 		return -E_NO_MEM;
 	}
-	pp = LIST_FIRST(&page_free_list);
 	LIST_REMOVE(pp, pp_link);
 
 	/* Step 2: Initialize this page with zero.
 	 * Hint: use `memset`. */
 	/* Exercise 2.4: Your code here. (2/2) */
 	memset((void *)page2kva(pp), 0, PAGE_SIZE);
+
 	*new = pp;
 	return 0;
 }
@@ -203,8 +205,7 @@ static int pgdir_walk(Pde *pgdir, u_long va, int create, Pte **ppte) {
 	}
 	/* Step 3: Assign the kernel virtual address of the page table entry to '*ppte'. */
 	/* Exercise 2.6: Your code here. (3/3) */
-	Pte *pgtable = (Pte *)KADDR(PTE_ADDR(*pgdir_entryp));
-	*ppte = pgtable + PTX(va); 
+	*ppte = (Pte *)KADDR(PTE_ADDR(*pgdir_entryp)) + PTX(va); 
 	return 0;
 }
 
@@ -248,8 +249,8 @@ int page_insert(Pde *pgdir, u_int asid, struct Page *pp, u_long va, u_int perm) 
 	/* Step 4: Insert the page to the page table entry with 'perm | PTE_C_CACHEABLE | PTE_V'
 	 * and increase its 'pp_ref'. */
 	/* Exercise 2.7: Your code here. (3/3) */
-	*pte = page2pa(pp) | perm | PTE_C_CACHEABLE | PTE_V;
 	pp->pp_ref++;
+	*pte = page2pa(pp) | perm | PTE_C_CACHEABLE | PTE_V;
 	return 0;
 }
 
@@ -488,6 +489,8 @@ void page_check(void) {
 	assert(pp2->pp_ref == 0);
 
 	// unmapping pp1 at PAGE_SIZE should free it
+	page_remove(boot_pgdir, 0, PAGE_SIZE);
+	assert(va2pa(boot_pgdir, 0x0) == ~0);
 	assert(va2pa(boot_pgdir, PAGE_SIZE) == ~0);
 	assert(pp1->pp_ref == 0);
 	assert(pp2->pp_ref == 0);

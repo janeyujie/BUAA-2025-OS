@@ -518,3 +518,23 @@ void page_check(void) {
 
 	printk("page_check() succeeded!\n");
 }
+
+u_int page_conditional_remove(Pde *pgdir, u_int asid, u_int perm_mask, u_long begin_va, u_long end_va){
+	u_int cnt = 0;
+	u_long va;
+	struct Page *pp;
+	Pte *ppte;
+	for (va = begin_va; va < end_va ; va += PAGE_SIZE) {
+		if ((pp=page_lookup(pgdir, va, &ppte))!=NULL) {
+			if ((*ppte & perm_mask)) {
+				//pp->pp_ref = 0;
+				page_decref(pp);
+				tlb_invalidate(asid, va);
+				*ppte = 0;
+				cnt++;
+			}
+		}
+	}
+	return cnt;
+}
+

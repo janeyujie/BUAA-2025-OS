@@ -518,3 +518,59 @@ void page_check(void) {
 
 	printk("page_check() succeeded!\n");
 }
+
+#include <malloc.h>
+
+struct MBlock_list mblock_list;
+
+void malloc_init() {
+
+	printk("malloc_init begin\n");
+
+	LIST_INIT(&mblock_list);
+
+	struct MBlock *heap_begin = (struct MBlock*) HEAP_BEGIN;
+
+	printk("heap_begin: 0x%X\n", heap_begin);
+
+	heap_begin->size = HEAP_SIZE - MBLOCK_SIZE;
+	heap_begin->ptr = (void*) heap_begin->data;
+	heap_begin->free = 1;
+
+	LIST_INSERT_HEAD(&mblock_list, heap_begin, mb_link);
+
+	printk("malloc_init end\n");
+
+}
+
+void *malloc(size_t size) {
+	/* Your Code Here (1/2) */
+	int flag = 0;
+	size = ROUND(size, 8);
+	struct MBlock *mm,*mb;
+	LIST_FOREACH (mm, &mblock_list, mb_link) {
+		if (mm->size >= size) {
+			flag = 1;
+			break;
+		}	
+	}
+	if (flag == 0)
+		return NULL;
+	if (mm->size - size >= MBLOCK_SIZE + 8) {
+		mm->free = 0;
+		//LIST_REMOVE (mm, mb_link);
+		mb = mm + MBLOCK_SIZE;
+		mb->size = mm->size - size;
+		mb->ptr = (void *) mb->data;
+		mb->free = 1;
+		LIST_INSERT_HEAD(&mblock_list, mb, mb_link);
+	} else {
+		mm->free = 0;
+		//LIST_REMOVE(mm,mb_link);
+	}
+	return (void *)mm->data;
+}
+
+void free(void *p) {
+	/* Your Code Here (2/2) */
+}

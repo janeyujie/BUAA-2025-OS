@@ -45,10 +45,7 @@ void schedule(int yield) {
 		}
                 TAILQ_REMOVE(&env_sched_list, e, env_sched_link);
                 count = e->env_pri;
-                env_run(e);
-	} else {
-		count--;
-		env_run(e);
 	}
-	
+	count--;
+	env_run(e);
 }

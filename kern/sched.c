@@ -17,7 +17,7 @@
 void schedule(int yield) {
 	static int clock = -1; // 当前时间片，从 0 开始计数
 	clock++;
-
+	static struct Env *rrenv = NULL;
 	/* (1) 遍历 env_edf_sched_list，如果进程进入了新的运行周期（可通过 clock == env_period_deadline 判断），则更新 env_period_deadline，并将 env_runtime_left 设置为 env_edf_runtime。 */
 	/* 在此实现你的代码 */
 	struct Env *ei;
@@ -38,14 +38,18 @@ void schedule(int yield) {
 			edf_env = ei;
 		}
 	}
+
 	if (edf_env != NULL) {
+		edf_env->env_runtime_left--;
 		env_run(edf_env);
 		return;
 	}
+
+	
 	/* (3) 使用课下实现的 RR 算法调度 env_sched_list 中的进程。 */
 
 	static int count = 0; // remaining time slices of current env
-	struct Env *e = curenv; // 请根据提示修改这行代码
+	struct Env *e = rrenv; // 请根据提示修改这行代码
 
 	/* We always decrease the 'count' by 1.
 	 *
@@ -76,5 +80,6 @@ void schedule(int yield) {
                 count = e->env_pri;
 	}
 	count--;
+	rrenv = e;
 	env_run(e);
 }

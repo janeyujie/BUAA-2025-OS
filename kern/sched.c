@@ -40,10 +40,10 @@ void schedule(int yield) {
                 	TAILQ_REMOVE(&env_sched_list, e, env_sched_link);
 			TAILQ_INSERT_TAIL(&env_sched_list, e, env_sched_link);
 		}
-		e = TAILQ_FIRST(&env_sched_list);
-		if (e == NULL) {
+		if (TAILQ_EMPTY(&env_sched_list)) {
 			panic("schedule: no runnable envs\n");
 		}
+		e = TAILQ_FIRST(&env_sched_list);
                 count = e->env_pri;
 	}
 	count--;

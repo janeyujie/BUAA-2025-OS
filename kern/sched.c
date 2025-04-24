@@ -15,8 +15,37 @@
  *   3. You shouldn't use any 'return' statement because this function is 'noreturn'.
  */
 void schedule(int yield) {
+	static int clock = -1; // 当前时间片，从 0 开始计数
+	clock++;
+
+	/* (1) 遍历 env_edf_sched_list，如果进程进入了新的运行周期（可通过 clock == env_period_deadline 判断），则更新 env_period_deadline，并将 env_runtime_left 设置为 env_edf_runtime。 */
+	/* 在此实现你的代码 */
+	struct Env *ei;
+	LIST_FOREACH (ei, &env_edf_sched_list, env_edf_sched_link) {
+		if (clock == ei->env_period_deadline) {
+			ei->env_period_deadline += ei->env_edf_period;
+			ei->env_runtime_left = ei->env_edf_runtime;
+		}
+	}
+
+	/* (2) 遍历 env_edf_sched_list，选取 env_runtime_left 大于 0 且 env_period_deadline 最小的进程调度（若相同，则选择 env_id 最小的进程）。如果不存在这样的进程，则不进行调度。 */
+	/* 在此实现你的代码 */
+	struct Env *edf_env = NULL;
+	u_int min_ddl = 0x7FFFFFFF, min_id = 0x7FFFFFFF;
+	LIST_FOREACH (ei, &env_edf_sched_list, env_edf_sched_link) {
+		if (ei->env_runtime_left > 0 && ei->env_period_deadline <= min_ddl && 
+			ei->env_id < min_id) {
+			edf_env = ei;
+		}
+	}
+	if (edf_env != NULL) {
+		env_run(edf_env);
+		return;
+	}
+	/* (3) 使用课下实现的 RR 算法调度 env_sched_list 中的进程。 */
+
 	static int count = 0; // remaining time slices of current env
-	struct Env *e = curenv;
+	struct Env *e = curenv; // 请根据提示修改这行代码
 
 	/* We always decrease the 'count' by 1.
 	 *

@@ -36,6 +36,8 @@ void schedule(int yield) {
 		if (ei->env_runtime_left > 0 && ei->env_period_deadline <= min_ddl && 
 			ei->env_id < min_id) {
 			edf_env = ei;
+			min_ddl = ei->env_period_deadline;
+			min_id = ei->env_id;
 		}
 	}
 

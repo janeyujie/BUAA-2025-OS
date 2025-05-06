@@ -114,6 +114,11 @@ int envid2env(u_int envid, struct Env **penv, int checkperm) {
 	 *   You may want to use 'ENVX'.
 	 */
 	/* Exercise 4.3: Your code here. (1/2) */
+	if (envid == 0) {
+		*penv = curenv;
+		return 0;
+	}	
+	e = &envs[ENVX(envid)];
 
 	if (e->env_status == ENV_FREE || e->env_id != envid) {
 		return -E_BAD_ENV;
@@ -126,7 +131,9 @@ int envid2env(u_int envid, struct Env **penv, int checkperm) {
 	 *   If violated, return '-E_BAD_ENV'.
 	 */
 	/* Exercise 4.3: Your code here. (2/2) */
-
+	if (checkperm && e != curenv && e->env_parent_id != curenv->env_id) {
+		return -E_BAD_ENV;
+	}
 	/* Step 3: Assign 'e' to '*penv'. */
 	*penv = e;
 	return 0;
@@ -136,7 +143,8 @@ int envid2env(u_int envid, struct Env **penv, int checkperm) {
  *   Mark all environments in 'envs' as free and insert them into the 'env_free_list'.
  *   Insert in reverse order, so that the first call to 'env_alloc' returns 'envs[0]'.
  *
- * Hints:
+ * Hints:+
+
  *   You may use these macro definitions below: 'LIST_INIT', 'TAILQ_INIT', 'LIST_INSERT_HEAD'
  */
 void env_init(void) {

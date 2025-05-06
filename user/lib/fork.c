@@ -27,7 +27,7 @@ static void __attribute__((noreturn)) cow_entry(struct Trapframe *tf) {
 	}
 	/* Step 2: Remove 'PTE_COW' from the 'perm', and add 'PTE_D' to it. */
 	/* Exercise 4.13: Your code here. (2/6) */
-	perm = ((perm & ~PTE_COW) & PTE_D);
+	perm = ((perm & ~PTE_COW) | PTE_D);
 	/* Step 3: Allocate a new page at 'UCOW'. */
 	/* Exercise 4.13: Your code here. (3/6) */
 	syscall_mem_alloc(0, (void *)UCOW, perm);
@@ -128,7 +128,7 @@ int fork(void) {
 	/* Step 3: Map all mapped pages below 'USTACKTOP' into the child's address space. */
 	// Hint: You should use 'duppage'.
 	/* Exercise 4.15: Your code here. (1/2) */
-	for(i = 0; i < PDX(UXSTACKTOP); i++) {
+	for(i = 0; i < VPN(USTACKTOP); i++) {
 		if (vpd[i] & PTE_V) {
 			for (u_int j = 0; j < PAGE_SIZE / sizeof(Pte); j++) {
 				u_long va = (i * (PAGE_SIZE / sizeof(Pte)) + j) << PGSHIFT;

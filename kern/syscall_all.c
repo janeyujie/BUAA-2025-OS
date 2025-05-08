@@ -496,22 +496,27 @@ int sys_shm_new(u_int npage) {
 	// Lab4-Extra: Your code here. (5/8)
 	int free = 0;
 	for (int i = 0; i < N_SHM; i++) {
-		if (shm_pool[i].open != 0)
-			continue;
-		if (shm_pool[i].npage <= npage) {
-			for (int j = 0; j < npage; j++) {
-				if (page_alloc(&shm_pool[i].pages[j]) != 0)
+		if (shm_pool[i].open == 0 && npage <= N_SHM_PAGE) {
+			int j0 = 0;
+			for (int j=0;j<npage; j++) {
+				if (page_alloc(&shm_pool[i].pages[j]) == 0)
+					shm_pool[i].pages[j]->pp_ref++;
+				else {
 					free = 1;
-				shm_pool[i].pages[j]->pp_ref++;
+					j0 = j;
+					break;
+				}
+					
 			}
 			if (free) {
-				for (int j = 0; j < npage; j++) {
+				for (int j=0; j < j0; j++) {
 					shm_pool[i].pages[j]->pp_ref = 0;
 					page_free(shm_pool[i].pages[j]);
 				}
 				return -E_NO_MEM;
 			} else {
 				shm_pool[i].open = 1;
+				shm_pool[i].npage = npage;
 				//flag = 1;
 				return i;
 			}

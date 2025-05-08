@@ -487,7 +487,7 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 
 int sys_get_ppid(void) {
 	struct Env *e;
-	try(envid2env(curenv->env_parent_id, &e, 1));
+	envid2env(curenv->env_parent_id, &e, 1);
 	if (e == NULL) {
 		return 0;
 	}

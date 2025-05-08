@@ -76,5 +76,5 @@ int syscall_read_dev(void *va, u_int dev, u_int size) {
 }
 
 int syscall_get_parent_envid(void) {
-	return mysyscall(SYS_get_ppid);
+	return msyscall(SYS_get_ppid);
 }

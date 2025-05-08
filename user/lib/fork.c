@@ -128,7 +128,7 @@ int fork(void) {
 	/* Step 3: Map all mapped pages below 'USTACKTOP' into the child's address space. */
 	// Hint: You should use 'duppage'.
 	/* Exercise 4.15: Your code here. (1/2) */
-	for(i = 0; i < VPN(USTACKTOP); i++) {
+	for(i = 0; i < PDX(UXSTACKTOP); i++) {
 		if (vpd[i] & PTE_V) {
 			for (u_int j = 0; j < PAGE_SIZE / sizeof(Pte); j++) {
 				u_long va = (i * (PAGE_SIZE / sizeof(Pte)) + j) << PGSHIFT;
@@ -141,6 +141,13 @@ int fork(void) {
 			}
 		}
 	}
+	/*
+	for (i = 0; i < VPN(USTACKTOP); i++) {
+		if ((vpd[i >> 10] & PTE_V) && (vpt[i] & PTE_V)) {
+			duppage(child, i);
+		}
+	}
+	*/
 	/* Step 4: Set up the child's tlb mod handler and set child's 'env_status' to
 	 * 'ENV_RUNNABLE'. */
 	/* Hint:

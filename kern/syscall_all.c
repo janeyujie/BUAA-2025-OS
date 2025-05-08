@@ -485,14 +485,13 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 	return 0;
 }
 
-int sys_get_ppid(void) {
-	struct Env *e;
-	envid2env(curenv->env_parent_id, &e, 1);
-	if (e == NULL) {
-		return 0;
-	}
-
-	return e->env_id;	
+int sys_get_ppid() {
+	struct Env *e = NULL;
+	return curenv->env_parent_id;
+	//if (envid2env(curenv->env_parent_id, &e, 1) == 0 && e!=NULL)
+	//	return e->env_id;
+	
+	//return 0;	
 }
 
 void *syscall_table[MAX_SYSNO] = {

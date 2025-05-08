@@ -567,8 +567,8 @@ int sys_shm_free(int key) {
 		return -E_SHM_NOT_OPEN;
 	shm_pool[key].open = 0;
 	for(int i = 0; i < shm_pool[key].npage; i++) {
-		shm_pool[key].pages[i]->pp_ref = 0;
-		page_free(shm_pool[key].pages[i]);
+		page_decref(shm_pool[key].pages[i]);
+		//page_free(shm_pool[key].pages[i]);
 	}
 	
 	return 0;

@@ -5,6 +5,7 @@
 #include <printk.h>
 #include <sched.h>
 #include <syscall.h>
+#include <shm.h>
 
 extern struct Env *curenv;
 
@@ -485,6 +486,90 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 	return 0;
 }
 
+struct Shm shm_pool[N_SHM];
+
+int sys_shm_new(u_int npage) {
+	if (npage == 0 || npage > N_SHM_PAGE) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (5/8)
+	int free = 0;
+	for (int i = 0; i < N_SHM; i++) {
+		if (shm_pool[i].open != 0)
+			continue;
+		if (shm_pool[i].npage <= npage) {
+			for (int j = 0; j < npage; j++) {
+				if (page_alloc(&shm_pool[i].pages[j]) != 0)
+					free = 1;
+				shm_pool[i].pages[j]->pp_ref++;
+			}
+			if (free) {
+				for (int j = 0; j < npage; j++) {
+					shm_pool[i].pages[j]->pp_ref = 0;
+					page_free(shm_pool[i].pages[j]);
+				}
+				return -E_NO_MEM;
+			} else {
+				shm_pool[i].open = 1;
+				//flag = 1;
+				return i;
+			}
+		}
+	}
+
+	//if (!flag)
+	return -E_SHM_INVALID;
+}
+
+int sys_shm_bind(int key, u_int va, u_int perm) {
+	if (key < 0 || key >= N_SHM) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (6/8)
+	if (shm_pool[key].open == 0)
+		return -E_SHM_NOT_OPEN;
+	for (int i = 0; i < shm_pool[key].npage; i++) {
+		page_insert(curenv->env_pgdir, curenv->env_asid, shm_pool[key].pages[i], va, perm);
+	}
+
+	return 0;
+}
+
+int sys_shm_unbind(int key, u_int va) {
+	if (key < 0 || key >= N_SHM) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (7/8)
+	if (shm_pool[key].open == 0) {
+		return -E_SHM_NOT_OPEN;
+	}
+	for (int i = 0; i < shm_pool[key].npage; i++) {
+		page_remove(curenv->env_pgdir, curenv->env_asid, va);
+	}
+	return 0;
+}
+
+int sys_shm_free(int key) {
+	if (key < 0 || key >= N_SHM) {
+		return -E_SHM_INVALID;
+	}
+
+	// Lab4-Extra: Your code here. (8/8)
+	if (shm_pool[key].open == 0)
+		return -E_SHM_NOT_OPEN;
+	shm_pool[key].open = 0;
+	for(int i = 0; i < shm_pool[key].npage; i++) {
+		shm_pool[key].pages[i]->pp_ref = 0;
+		page_free(shm_pool[key].pages[i]);
+	}
+	
+	return 0;
+}
+
+
 void *syscall_table[MAX_SYSNO] = {
     [SYS_putchar] = sys_putchar,
     [SYS_print_cons] = sys_print_cons,
@@ -504,6 +589,11 @@ void *syscall_table[MAX_SYSNO] = {
     [SYS_cgetc] = sys_cgetc,
     [SYS_write_dev] = sys_write_dev,
     [SYS_read_dev] = sys_read_dev,
+
+    [SYS_shm_new] = sys_shm_new,
+    [SYS_shm_bind] = sys_shm_bind,
+    [SYS_shm_unbind] = sys_shm_unbind,
+    [SYS_shm_free] = sys_shm_free,
 };
 
 /* Overview:

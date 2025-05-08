@@ -536,7 +536,7 @@ int sys_shm_bind(int key, u_int va, u_int perm) {
 	if (shm_pool[key].open == 0)
 		return -E_SHM_NOT_OPEN;
 	for (int i = 0; i < shm_pool[key].npage; i++) {
-		page_insert(curenv->env_pgdir, curenv->env_asid, shm_pool[key].pages[i], va, perm);
+		page_insert(curenv->env_pgdir, curenv->env_asid, shm_pool[key].pages[i], va+i*PAGE_SIZE, perm);
 	}
 
 	return 0;
@@ -552,7 +552,7 @@ int sys_shm_unbind(int key, u_int va) {
 		return -E_SHM_NOT_OPEN;
 	}
 	for (int i = 0; i < shm_pool[key].npage; i++) {
-		page_remove(curenv->env_pgdir, curenv->env_asid, va);
+		page_remove(curenv->env_pgdir, curenv->env_asid, va+i*PAGE_SIZE);
 	}
 	return 0;
 }

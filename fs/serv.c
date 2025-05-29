@@ -225,12 +225,13 @@ void serve_map(u_int envid, struct Fsreq_map *rq) {
 		return;
 	}
 	
-	/*for (int i = 0; i < BLOCK_SIZE; i++) {
+	unsigned char *bblk = (unsigned char *)blk;
+	for (int i = 0; i < BLOCK_SIZE; i++) {
 		if ((pOpen->o_mode & O_ENCRYPT) == 1)
-			blk[i] ^= encrypt_key[i];
-	}*/
+			bblk[i] ^= encrypt_key[i];
+	}
 
-	ipc_send(envid, 0, blk, PTE_D | PTE_LIBRARY);
+	ipc_send(envid, 0, bblk, PTE_D | PTE_LIBRARY);
 }
 
 /*
@@ -291,11 +292,12 @@ void serve_close(u_int envid, struct Fsreq_close *rq) {
 	}
 
 	file_close(pOpen->o_file);
-	/*for (int i = 0; i < BLOCK_SIZE; i++) {
+	unsigned char *blk;
+	for (int i = 0; i < BLOCK_SIZE; i++) {
 		if ((pOpen->o_mode & O_ENCRYPT) == 1)
 		blk[i] ^= encrypt_key[i];
-	}*/
-	ipc_send(envid, 0, 0, 0);
+	}
+	ipc_send(envid, 0, blk, 0);
 }
 
 /*

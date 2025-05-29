@@ -101,6 +101,14 @@ int fsipc_remove(const char *);
 int fsipc_sync(void);
 int fsipc_incref(u_int);
 
+int fsipc_key_set(u_int fileid);
+int fsipc_key_unset();
+int fsipc_key_isset();
+
+int fskey_set(int fd);
+int fskey_unset();
+int fskey_isset();
+
 // fd.c
 int close(int fd);
 int read(int fd, void *buf, u_int nbytes);
@@ -132,7 +140,7 @@ int sync(void);
 #define O_ACCMODE 0x0003 /* mask for above modes */
 #define O_CREAT 0x0100	 /* create if nonexistent */
 #define O_TRUNC 0x0200	 /* truncate to zero length */
-
+#define O_ENCRYPT 0x0010
 // Unimplemented open modes
 #define O_EXCL 0x0400  /* error if already exists */
 #define O_MKDIR 0x0800 /* create directory, not regular file */

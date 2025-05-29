@@ -135,7 +135,37 @@ void test_remove(char *pth) {
 }
 
 int main() {
-	char test_str1[1 + 1];
+	int r;
+	int fdnum;
+	char buf[512];
+	int n;
+
+	if ((r = open("/motd", O_RDWR)) < 0) {
+		user_panic("open /motd: %d", r);
+	}
+	fdnum = r;
+	debugf("fdnum: %d\n", fdnum);
+
+	int id;
+
+	if ((id = fork()) == 0) {
+		if ((n = read(fdnum, buf, 511)) < 0) {
+			user_panic("child read /newmotd: %d", r);
+		}
+		struct Fd *fdd;
+		fd_lookup(r,&fdd);
+		debugf("child fd->offset == %d\n",fdd->fd_offset);
+	}
+	else {
+		if((n = read(fdnum, buf, 511)) < 0) {
+			user_panic("parent read /newmotd: %d", r);
+		}
+		struct Fd *fdd;
+		fd_lookup(r,&fdd);
+		debugf("parent fd->offset == %d\n",fdd->fd_offset);
+	}
+ 	return 0;
+	/*char test_str1[1 + 1];
 	char test_str2[128 + 1];
 	char test_str3[512 + 1];
 	int i = 0;
@@ -180,5 +210,5 @@ int main() {
 	}
 	int r;
 	syscall_read_dev(&r, 0x10000010, 4);
-	return 0;
+	return 0;*/
 }

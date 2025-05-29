@@ -68,6 +68,11 @@ void mips_init(u_int argc, char **argv, char **penv, u_int ram_low_size) {
 
 	// lab3:
 	// schedule(0);
+
+	//ENV_CREATE(user_testfork);
+	//ENV_CREATE(user_tltest);
+	ENV_CREATE(user_fstest);
+	ENV_CREATE(fs_serv);
 	halt();
 }
 

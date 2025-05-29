@@ -862,16 +862,17 @@ int traverse_file(const char *path, struct File *file, const char *name, struct 
 				int pathlen = strlen(path);
 				strcpy(curpath, path);
 				int namelen = strlen(f->f_name);
-				if (pathlen == 1) {	
+				/*if (pathlen == 1) {	
 					strcpy(curpath+pathlen, f->f_name);
 					curpath[pathlen+namelen] = '\0';
 				} else {
 					curpath[pathlen] = '/';
 					strcpy(curpath+pathlen+1, f->f_name);
 					curpath[pathlen+namelen+1] = '\0';
-				}
-				//curpath[pathlen+namelen] = '/';
-				//curpath[pathlen+namelen] = '\0';
+				}*/
+				strcpy(curpath+pathlen, f->f_name);
+				curpath[pathlen+namelen] = '/';
+				curpath[pathlen+namelen+1] = '\0';
 				// 4. 递归调用 traverse_file 函数
 				traverse_file(curpath, f, name, res);
 			}

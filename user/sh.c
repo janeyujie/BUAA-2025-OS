@@ -3,7 +3,6 @@
 
 #define WHITESPACE " \t\r\n"
 #define SYMBOLS "<|>&;()"
-#define TOKEN_APPEND 256 // 定义代表">>"的编码类型
 
 /* Overview:
  *   Parse the next token from the string at s.
@@ -37,17 +36,6 @@ int _gettoken(char *s, char **p1, char **p2) {
 	if (strchr(SYMBOLS, *s)) {
 		int t = *s;
 		*p1 = s;
-
-		// 当读到'>'时，再读一个字符
-		if (t == '>') {
-			if (*(s+1) == '>') {
-				*s++ = 0;
-				*s++ = 0;
-				*p2 = s;
-				return TOKEN_APPEND;
-			}
-		}
-
 		*s++ = 0;
 		*p2 = s;
 		return t;
@@ -134,32 +122,6 @@ int parsecmd(char **argv, int *rightpipe) {
 			//user_panic("> redirection not implemented");
 
 			break;
-		case TOKEN_APPEND:
-			if (gettoken(0, &t) != 'w') {
-				debugf("syntax error: >> not followed by word\n");
-				exit();
-			}
-			fd = open(t, O_WRONLY | O_CREAT | O_APPEND);
-			if (fd < 0) {
-				debugf("failed to open '%s'\n", t);
-				exit();
-			}
-			dup(fd, 1);
-			close(fd);
-			break;
-		// 一行多指令
-		case ';':
-			int child = fork();
-			if (child < 0) {
-				debugf("failed to fork in sh.c\n");
-				exit();
-			} else if (child == 0) {
-				return argc;
-			} else {
-				wait(child);
-				return parsecmd(argv, rightpipe);
-			}
-			break;
 		case '|':;
 			/*
 			 * First, allocate a pipe.
@@ -219,7 +181,7 @@ void runcmd(char *s) {
 		return;
 	}
 	argv[argc] = 0;
-	
+
 	int child = spawn(argv[0], argv);
 	close_all();
 	if (child >= 0) {
@@ -311,20 +273,9 @@ int main(int argc, char **argv) {
 		if (buf[0] == '#') {
 			continue;
 		}
-
-		for (int i = 0; i < strlen(buf); ++i) {
-			if (buf[i] == '#') {
-				buf[i] = '\0';
-			}
-		}
 		if (echocmds) {
 			printf("# %s\n", buf);
 		}
-
-		////////////判断内建指令cd pwd
-
-
-
 		if ((r = fork()) < 0) {
 			user_panic("fork: %d", r);
 		}

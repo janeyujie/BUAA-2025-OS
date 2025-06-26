@@ -39,9 +39,6 @@ struct Env {
 
 	// Lab 6 scheduler counts
 	u_int env_runs; // number of times we've been env_run'ed
-
-	// 指向当前工作目录 file 结构的指针
-	struct File *env_cwd;
 };
 
 LIST_HEAD(Env_list, Env);

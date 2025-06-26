@@ -74,16 +74,3 @@ int syscall_read_dev(void *va, u_int dev, u_int size) {
 	/* Exercise 5.2: Your code here. (2/2) */
 	return msyscall(SYS_read_dev, va, dev, size);
 }
-
-int getenv(u_int envid, struct Env *env_store) {
-	return msyscall(SYS_getenv, envid, env_store);
-}
-
-/*int chdir(const char *path) {
-	return msyscall(SYS_chdir, path);
-}
-
-int getcwd(char *buf, u_int size) {
-	return msyscall(SYS_getcwd, buf, size);
-}*/
-int setcwd(u_int envid, struct File *dir);

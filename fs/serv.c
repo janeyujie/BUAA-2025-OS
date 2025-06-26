@@ -145,33 +145,21 @@ void serve_open(u_int envid, struct Fsreq_open *rq) {
 	struct Filefd *ff;
 	int r;
 	struct Open *o;
-	struct Env *env = NULL;
-
-	// get struct env
-	if ((r = getenv(envid, env)) < 0) {
-		ipc_send(envid, r, 0 , 0);
-		return;
-	}
 
 	// Find a file id.
 	if ((r = open_alloc(&o)) < 0) {
 		ipc_send(envid, r, 0, 0);
 		return;
 	}
-	
-	// create a dir
-	if ((rq->req_omode & O_MKDIR) && (r = dir_create(rq->req_path, env->env_cwd, &f)) < 0 && r != -E_FILE_EXISTS) {
-		ipc_send(envid, r, 0, 0);
-		return ;
-	}
-	// create a file
-	if ((rq->req_omode & O_CREAT) && (r = file_create(rq->req_path, env->env_cwd, &f)) < 0 && r != -E_FILE_EXISTS) {
+
+	if ((rq->req_omode & O_CREAT) && (r = file_create(rq->req_path, &f)) < 0 &&
+	    r != -E_FILE_EXISTS) {
 		ipc_send(envid, r, 0, 0);
 		return;
 	}
 
 	// Open the file.
-	if ((r = file_open_withpth(rq->req_path, env->env_cwd, &f)) < 0) {
+	if ((r = file_open(rq->req_path, &f)) < 0) {
 		ipc_send(envid, r, 0, 0);
 		return;
 	}
@@ -193,13 +181,6 @@ void serve_open(u_int envid, struct Fsreq_open *rq) {
 	o->o_mode = rq->req_omode;
 	ff->f_fd.fd_omode = o->o_mode;
 	ff->f_fd.fd_dev_id = devfile.dev_id;
-	
-	// 新增追加重定向
-	if (rq->req_omode & O_APPEND) {
-		struct Fd *fff = (struct Fd *)ff;
-		fff->fd_offset = f->f_size;
-	}
-
 	ipc_send(envid, 0, o->o_ff, PTE_D | PTE_LIBRARY);
 }
 
@@ -305,13 +286,8 @@ void serve_close(u_int envid, struct Fsreq_close *rq) {
 void serve_remove(u_int envid, struct Fsreq_remove *rq) {
 	// Step 1: Remove the file specified in 'rq' using 'file_remove' and store its return value.
 	int r;
-	struct Env *env = NULL;
-	if ((r = getenv(envid, env)) < 0) {
-		ipc_send(envid, r, 0, 0);
-		return ;
-	}
 	/* Exercise 5.11: Your code here. (1/2) */
-	r = file_remove(rq->req_path, env->env_cwd);
+	r = file_remove(rq->req_path);
 	// Step 2: Respond the return value to the caller 'envid' using 'ipc_send'.
 	/* Exercise 5.11: Your code here. (2/2) */
 	ipc_send(envid, r, 0, 0);

@@ -20,16 +20,11 @@ void ide_write(u_int diskno, u_int secno, void *src, u_int nsecs);
 
 /* fs.c */
 int file_open(char *path, struct File **pfile);
-int file_open_withpth(char *path, struct File *start_dir, struct File **pfile);
-//int file_create(char *path, struct File **file);
-int file_create(char *path, struct File *start_dir, struct File **file);
-/////////dir_create
-int dir_create(char *path, struct File *start_dir, struct File **file);
-/////////
+int file_create(char *path, struct File **file);
 int file_get_block(struct File *f, u_int blockno, void **pblk);
 int file_set_size(struct File *f, u_int newsize);
 void file_close(struct File *f);
-int file_remove(char *path, struct File *start_dir);
+int file_remove(char *path);
 int file_dirty(struct File *f, u_int offset);
 void file_flush(struct File *);
 

@@ -119,10 +119,6 @@ int remove(const char *path);
 int ftruncate(int fd, u_int size);
 int sync(void);
 
-int getenv(u_int envid, struct Env *env_store);
-//int chdir(const char *path);
-//int getcwd(char *buf, u_int size);
-int setcwd(u_int envid, struct File *dir);
 #define user_assert(x)                                                                             \
 	do {                                                                                       \
 		if (!(x))                                                                          \
@@ -140,6 +136,5 @@ int setcwd(u_int envid, struct File *dir);
 // Unimplemented open modes
 #define O_EXCL 0x0400  /* error if already exists */
 #define O_MKDIR 0x0800 /* create directory, not regular file */
-#define O_APPEND 0x0004 // 重定向标志
 
 #endif

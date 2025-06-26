@@ -101,6 +101,18 @@ static int spawn_mapper(void *data, u_long va, size_t offset, u_int perm, const 
 	return 0;
 }
 
+int open_with_b(char *prog) {
+	char temp[256];
+	int i;
+	for (i = 0; prog[i] != '\0'; ++i) {
+		temp[i] = prog[i];
+	}
+	temp[i++] = '.';
+	temp[i++] = 'b';
+	temp[i] = '\0';
+	return open(temp, O_RDONLY);
+}
+
 /* Note:
  *   This function involves loading executable code to memory. After the completion of load
  *   procedures, D-cache and I-cache writeback/invalidation MUST be performed to maintain cache
@@ -111,7 +123,7 @@ int spawn(char *prog, char **argv) {
 	// Step 1: Open the file 'prog' (the path of the program).
 	// Return the error if 'open' fails.
 	int fd;
-	if ((fd = open(prog, O_RDONLY)) < 0) {
+	if (((fd = open(prog, O_RDONLY)) < 0) && ((fd = open_with_b(prog)) < 0)) {
 		return fd;
 	}
 

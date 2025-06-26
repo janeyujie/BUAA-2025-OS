@@ -250,6 +250,7 @@ int sys_exofork(void) {
 	/* Exercise 4.9: Your code here. (4/4) */
 	e->env_status = ENV_NOT_RUNNABLE;
 	e->env_pri = curenv->env_pri;
+	e->env_cwd = curenv->env_cwd;
 	return e->env_id;
 }
 
@@ -525,6 +526,106 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 	return 0;
 }
 
+int sys_getenv(u_int envid, struct Env *user_env_store) {
+	struct Env *env;
+	int r;
+	if ((r = envid2env(envid, &env, 0)) < 0) {
+		return r;
+	}
+
+	memcpy(user_env_store, env, sizeof(struct Env));
+	return 0;
+}
+/*
+ * 切换当前进程的工作目录
+ * param:
+ * path: 新的工作目录路径
+ * return:
+ * 成功返回0，失败返回错误码
+
+int sys_chdir(char *path) {
+	struct File *dir;
+	int r;
+
+	if ((r = walk_path_withpth(path, curenv->env_cwd, &dir, NULL, NULL)) < 0) {
+		return r;
+	}
+
+	if (dir->f_type != FTYPE_DIR) {
+		return -E_NOT_DIR;
+	}
+	curenv->env_cwd = dir;
+	return 0;
+}
+
+ *
+ * 获取当前工作目录的完整绝对路径
+ * param:
+ * buf: 用于存储路径字符串的用户缓冲区
+ * size: 缓冲区的大小
+ * return:
+ * 成功时返回0，失败时返回错误
+*
+int sys_getcwd(char *buf, u_int size) {
+	struct File *dir = curenv->env_cwd;
+	char path_buf[MAXPATHLEN];
+    
+	// 从缓冲区的最末尾开始，放置字符串结束符'\0'
+	int current_pos = MAXPATHLEN - 1;
+	path_buf[current_pos] = '\0';
+
+	// 处理根目录的特殊情况
+	if (dir == &super->s_root) {
+		if (size < 2) return -E_BUF_TOO_SMALL;
+		strcpy(buf, "/");
+		return 0;
+	}
+
+	// 循环向上回溯父目录
+	while (dir != &super->s_root) {
+ 		int name_len = strlen(dir->f_name);
+
+		// 计算需要向左移动多少位置(目录名长度+'/')
+        	current_pos -= (name_len + 1);
+
+        	// 检查临时缓冲区是否会溢出
+        	if (current_pos < 0) {
+            		return -E_BUF_TOO_SMALL; // 路径太长
+        	}
+
+        	// 将目录名复制到计算好的位置
+        	memcpy(path_buf + current_pos + 1, dir->f_name, name_len);
+        
+        	// 在目录名前面加上 '/' 分隔符
+        	path_buf[current_pos] = '/';
+
+       		// 移动到父目录，准备下一次循环
+        	dir = dir->f_dir;
+    	}
+
+    	// 获取绝对路径字符串
+    	char *final_path = path_buf + current_pos;
+    	int final_len = strlen(final_path);
+
+    	// 检查用户提供的缓冲区大小是否足够
+    	if (final_len >= size) {
+        	return -E_BUF_TOO_SMALL;
+    	}
+
+    	// 6. 将最终路径从内核的临时缓冲区复制到用户的缓冲区
+    	strcpy(buf, final_path);
+
+    	return 0;	
+}*/
+int sys_set_cwd(u_int envid, struct File *dir) {
+	struct Env *e;
+	int r;
+	if ((r = envid2env(envid, &e, 1)) < 0) {
+		return r;
+	}
+	e->env_cwd = dir;
+	return 0;
+}
 void *syscall_table[MAX_SYSNO] = {
     [SYS_putchar] = sys_putchar,
     [SYS_print_cons] = sys_print_cons,
@@ -544,6 +645,10 @@ void *syscall_table[MAX_SYSNO] = {
     [SYS_cgetc] = sys_cgetc,
     [SYS_write_dev] = sys_write_dev,
     [SYS_read_dev] = sys_read_dev,
+    [SYS_getenv] = sys_getenv,
+    [SYS_set_cwd] = sys_set_cwd,
+    //[SYS_chdir] = sys_chdir,
+    //[SYS_getcwd] = sys_getcwd,
 };
 
 /* Overview:

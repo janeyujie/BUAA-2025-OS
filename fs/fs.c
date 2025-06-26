@@ -577,12 +577,19 @@ char *skip_slash(char *p) {
 //  the file is in.
 //  If we cannot find the file but find the directory it should be in, set
 //  *pdir and copy the final path element into lastelem.
-int walk_path(char *path, struct File **pdir, struct File **pfile, char *lastelem) {
+int walk_path(char *path, struct File *start_dir, struct File **pdir, struct File **pfile, char *lastelem) {
 	char *p;
 	char name[MAXNAMELEN];
 	struct File *dir, *file;
 	int r;
-
+	
+	if (path[0] == '/') {
+		// 绝对路径：从根目录开始查找
+		dir = &super->s_root;
+	} else {
+		// 相对路径：从当前进程的CWD开始查找
+		dir = start_dir;
+	}
 	// start at the root.
 	path = skip_slash(path);
 	file = &super->s_root;
@@ -647,7 +654,11 @@ int walk_path(char *path, struct File **pdir, struct File **pfile, char *lastele
 //  On success set *pfile to point at the file and return 0.
 //  On error return < 0.
 int file_open(char *path, struct File **file) {
-	return walk_path(path, 0, file, 0);
+	return walk_path(path, &super->s_root, 0, file, 0);
+}
+
+int file_open_withpth(char *path, struct File *start_dir,struct File **file) {
+	return walk_path(path, start_dir, 0, file, 0);
 }
 
 // Overview:
@@ -656,12 +667,12 @@ int file_open(char *path, struct File **file) {
 // Post-Condition:
 //  On success set *file to point at the file and return 0.
 //  On error return < 0.
-int file_create(char *path, struct File **file) {
+int file_create(char *path, struct File *start_dir, struct File **file) {
 	char name[MAXNAMELEN];
 	int r;
 	struct File *dir, *f;
 
-	if ((r = walk_path(path, &dir, &f, name)) == 0) {
+	if ((r = walk_path(path, start_dir, &dir, &f, name)) == 0) {
 		return -E_FILE_EXISTS;
 	}
 
@@ -674,6 +685,30 @@ int file_create(char *path, struct File **file) {
 	}
 
 	strcpy(f->f_name, name);
+	*file = f;
+	return 0;
+}
+
+int dir_create(char *path, struct File *start_dir, struct File **file) {
+	char name[MAXNAMELEN];
+	int r;
+	struct File *dir, *f;
+
+	if ((r = walk_path(path, start_dir, &dir, &f, name)) == 0) {
+		return -E_FILE_EXISTS;
+	}
+
+	if (r != E_NOT_FOUND || dir == 0) {
+		return r;
+	}
+
+	if ((r = dir_alloc_file(dir, &f)) < 0) {
+		return r;
+	}
+	strcpy(f->f_name, name);
+	f->f_size = 0;
+	f->f_type = FTYPE_DIR;
+
 	*file = f;
 	return 0;
 }
@@ -797,12 +832,12 @@ void file_close(struct File *f) {
 
 // Overview:
 //  Remove a file by truncating it and then zeroing the name.
-int file_remove(char *path) {
+int file_remove(char *path, struct File *start_dir) {
 	int r;
 	struct File *f;
 
 	// Step 1: find the file on the disk.
-	if ((r = walk_path(path, 0, &f, 0)) < 0) {
+	if ((r = walk_path(path, start_dir, 0, &f, 0)) < 0) {
 		return r;
 	}
 

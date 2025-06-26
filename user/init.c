@@ -50,6 +50,9 @@ int main(int argc, char **argv) {
 	if ((r = dup(0, 1)) < 0) {
 		user_panic("dup: %d", r);
 	}
+	
+	// 设置初始进程的工作目录为根目录
+	chdir("/");
 
 	while (1) {
 		debugf("init: starting sh\n");

@@ -44,6 +44,11 @@
 // File not a valid executable
 #define E_NOT_EXEC 13
 
+// path is not a dir
+#define E_NOT_DIR 14
+
+// size of buf is too small
+#define E_BUF_TOO_SMALL 15
 /*
  * A quick wrapper around function calls to propagate errors.
  * Use this with caution, as it leaks resources we've acquired so far.

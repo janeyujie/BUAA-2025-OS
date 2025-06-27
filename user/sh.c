@@ -302,7 +302,12 @@ void runcmd(char *s) {
 	argv[argc] = 0;
 	
 	//////////
-    	char resolved_cmd_path[MAXPATHLEN];
+   	if (strcmp(argv[0], "pwd") == 0) {
+		do_pwd(argc,argv);
+		return;
+	}
+	
+   	char resolved_cmd_path[MAXPATHLEN];
    	resolve_path(argv[0], resolved_cmd_path);
 	////////////
 
@@ -401,17 +406,29 @@ int main(int argc, char **argv) {
 		if (echocmds) {
 			printf("# %s\n", buf);
 		}
-		
+
+		char temp_buf[1024];
+		char *p;
+		strcpy(temp_buf, buf);
+		gettoken(temp_buf, &p);
+		if (gettoken(0,&p) != 'w') {
+			continue;
+		}
+
 		char *argv_cmd[MAXARGS];
-		int rightpipe;
-		int argc_cmd = parsecmd(argv_cmd, &rightpipe);
-		if (argc_cmd == 0) continue;
-		argv_cmd[argc_cmd] = 0;
-		if (strcmp(argv_cmd[0], "cd") == 0) {
+		
+		if (strcmp(p, "cd") == 0) {
+			int argc_cmd = 1;
+			argv_cmd[0] = p;
+			while(gettoken(0, &p) == 'w') {
+				if (argc_cmd < MAXARGS - 1) {
+					argv_cmd[argc_cmd++]= p;
+				}
+			}
+			argv_cmd[argc_cmd] = NULL;
 			do_cd(argc_cmd, argv_cmd);
-		} else if(strcmp(argv_cmd[0], "pwd") == 0) {
-			do_pwd(argc_cmd, argv_cmd);
-		} else {
+			continue;
+		}
 
 		if ((r = fork()) < 0) {
 			user_panic("fork: %d", r);
@@ -422,7 +439,7 @@ int main(int argc, char **argv) {
 		} else {
 			wait(r);
 		}
-		}
+		
 	}
 	return 0;
 }

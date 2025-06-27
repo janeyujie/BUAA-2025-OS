@@ -7,6 +7,8 @@ static int file_close(struct Fd *fd);
 static int file_read(struct Fd *fd, void *buf, u_int n, u_int offset);
 static int file_write(struct Fd *fd, const void *buf, u_int n, u_int offset);
 static int file_stat(struct Fd *fd, struct Stat *stat);
+void normalize_path(char *path);
+int resolve_path(const char *rel_path, char *abs_path_buf);
 
 // Dot represents choosing the member within the struct declaration
 // to initialize, with no need to consider the order of members.
@@ -264,3 +266,80 @@ int remove(const char *path) {
 int sync(void) {
 	return fsipc_sync();
 }
+
+void normalize_path(char *path) {
+    char *p = path; // p 是“写入”指针
+    char *q = path; // q 是“读取”指针
+    char *start = path;
+
+    // 如果是绝对路径，跳过第一个'/'
+    if (*q == '/') {
+        p++;
+        q++;
+    }
+
+    while (*q) {
+        // 寻找下一个路径组成部分
+        char *component = q;
+        while (*q && *q != '/') {
+            q++;
+        }
+
+        int len = q - component;
+
+        if (len == 0) { // 处理 "///" -> "/"
+            continue;
+        } else if (len == 1 && component[0] == '.') { // 处理 "/./" -> "/"
+            continue;
+        } else if (len == 2 && component[0] == '.' && component[1] == '.') { // 处理 "/../"
+            // 回退p指针到上一个'/'
+            if (p > start + 1) { // 确保不在根目录下回退
+                p--;
+                while (p > start && *p != '/') {
+                    p--;
+                }
+            }
+            continue;
+        } else { // 正常的路径部分
+            // 如果需要，添加'/'分隔符
+            if (p > start && *(p - 1) != '/') {
+                *p++ = '/';
+            }
+            // 拷贝路径部分
+            memcpy(p, component, len);
+            p += len;
+        }
+    }
+
+    // 处理空路径（例如 "cd /../"）应为根目录
+    if (p == start) {
+        *p++ = '/';
+    }
+
+    // 添加字符串结尾
+    *p = '\0';
+}
+
+int resolve_path(const char *rel_path, char *abs_path_buf) {
+    if (rel_path == NULL || abs_path_buf == NULL) {
+        return -E_INVAL;
+    }
+
+    if (rel_path[0] == '/') {
+        strcpy(abs_path_buf, rel_path);
+    } else {
+        char current_cwd[MAXPATHLEN];
+        if (syscall_get_cwd(current_cwd, sizeof(current_cwd)) < 0) {
+            return -E_BAD_ENV;
+        }
+	
+	strcpy(abs_path_buf, current_cwd);
+	if (strcmp(current_cwd, "/") != 0) {
+		strcat(abs_path_buf, "/");
+	}
+	strcat(abs_path_buf, rel_path); 
+    }
+    normalize_path(abs_path_buf);
+    return 0;
+}
+

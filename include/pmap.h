@@ -70,6 +70,8 @@ void page_decref(struct Page *pp);
 int page_insert(Pde *pgdir, u_int asid, struct Page *pp, u_long va, u_int perm);
 struct Page *page_lookup(Pde *pgdir, u_long va, Pte **ppte);
 void page_remove(Pde *pgdir, u_int asid, u_long va);
+int user_mem_check(struct Env *env, const void *va, size_t len, u_int perm);
+int strcpy_from_user(void *dst,const void *src, size_t maxlen);
 
 extern struct Page *pages;
 

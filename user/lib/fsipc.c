@@ -43,8 +43,14 @@ int fsipc_open(const char *path, u_int omode, struct Fd *fd) {
 	if (strlen(path) >= MAXPATHLEN) {
 		return -E_BAD_PATH;
 	}
+	
+	char abs_path[MAXPATHLEN];
+	int r;
+	if ((r = resolve_path(path, abs_path)) < 0) {
+		return r;
+	}
 
-	strcpy((char *)req->req_path, path);
+	strcpy((char *)req->req_path, abs_path);
 	req->req_omode = omode;
 	return fsipc(FSREQ_OPEN, req, fd, &perm);
 }

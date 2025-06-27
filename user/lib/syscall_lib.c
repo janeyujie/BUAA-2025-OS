@@ -74,3 +74,11 @@ int syscall_read_dev(void *va, u_int dev, u_int size) {
 	/* Exercise 5.2: Your code here. (2/2) */
 	return msyscall(SYS_read_dev, va, dev, size);
 }
+
+int syscall_get_cwd(char *buf, u_int len) {
+	return msyscall(SYS_get_cwd, (u_int)buf, len);
+}
+
+int syscall_set_cwd(const char *path) {
+	return msyscall(SYS_set_cwd, (u_int)path);
+}

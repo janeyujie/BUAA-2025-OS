@@ -63,6 +63,129 @@ int gettoken(char *s, char **p1) {
 	return c;
 }
 
+static int do_pwd(int argc, char **argv) {
+	if (argc != 1) {
+        	printf("pwd: expected 0 arguments; got %d\n", argc - 1);
+        	return 2;
+   	}
+
+    	char cwd_buf[256];
+    	if (syscall_get_cwd(cwd_buf, sizeof(cwd_buf)) < 0) {
+        	printf("pwd: error retrieving current directory\n");
+       		return 1;
+    	}
+
+    	printf("%s\n", cwd_buf);
+    	return 0;
+}
+
+// 在 user/sh.c 中，你可能需要一个路径解析函数。这是一个简化的版本。
+// "a/b/../c" -> "a/c", "/a/b/./" -> "/a/b"
+/*void normalize_path(char *path) {
+    char *p = path, *q = path;
+    if (path[0] == '/') {
+        p++;
+        q++;
+    }
+    char *start = path;
+    while (*q) {
+        if (q[0] == '/') {
+            q++;
+            continue;
+        }
+        char *component = q;
+        while (*q && *q != '/') {
+            q++;
+        }
+        if (q - component == 1 && component[0] == '.') {
+            // "a/./b" -> "a/b"
+            continue;
+        }
+        if (q - component == 2 && component[0] == '.' && component[1] == '.') {
+            // "a/b/../c" -> "a/c"
+            while (p > start && *--p != '/');
+            if (p == start && start[0] == '/') p++;
+            continue;
+        }
+        if (p > start && *(p - 1) != '/') {
+            *p++ = '/';
+        }
+        memcpy(p, component, q - component);
+        p += q - component;
+    }
+    if (p == start) *p++ = '/';
+    *p = '\0';
+}*/
+
+static int do_cd(int argc, char **argv) {
+    if (argc > 2) {
+        printf("Too many args for cd command\n");
+        return 1;
+    }
+
+    const char *target_path = (argc == 1) ? "/" : argv[1];
+    char original_input[256];
+    if (argc > 1) strcpy(original_input, argv[1]);
+
+    char resolved_path[256];
+    
+    // 1. 将目标路径解析为绝对路径
+    if (target_path[0] == '/') {
+        strcpy(resolved_path, target_path);
+    } else {
+        char current_cwd[256];
+        syscall_get_cwd(current_cwd, sizeof(current_cwd));
+        strcpy(resolved_path, current_cwd);
+	if (strcmp(current_cwd, "/") != 0) {
+        	strcat(resolved_path, "/");
+	}
+	strcat(resolved_path, target_path);
+    }
+
+    // 2. 规格化路径 (处理 . 和 ..)
+    normalize_path(resolved_path);
+
+    // 3. 验证路径
+    int fd;
+    if ((fd = open(resolved_path, O_RDONLY)) < 0) {
+        printf("cd: The directory '%s' does not exist\n", (argc == 1) ? "/" : original_input);
+        return 1;
+    }
+   //struct Fd *fd_st = (struct Fd *)num2fd(fd);
+    struct Filefd *filefd_st = (struct Filefd *)num2fd(fd);
+	//printf("ftype=%d\n",filefd_st->f_file.f_type);
+	if (filefd_st->f_file.f_type != FTYPE_DIR) {
+        printf("cd: '%s' is not a directory\n", (argc == 1) ? "/" : original_input);
+        close(fd);
+        return 1;
+    }
+    close(fd);
+
+    // 4. 更新 CWD
+    if (syscall_set_cwd(resolved_path) < 0) {
+        printf("cd: failed to set new directory\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+/*void resolve_path(const char* path, char* resolved_path) {
+    if (path[0] == '/') {
+        strcpy(resolved_path, path);
+        return;
+    }
+    char current_cwd[MAXPATHLEN];
+    syscall_get_cwd(current_cwd, sizeof(current_cwd));
+    
+    strcpy(resolved_path, current_cwd);
+    if (strcmp(current_cwd, "/") != 0) {
+        strcat(resolved_path, "/");
+    }
+    strcat(resolved_path, path);
+    normalize_path(resolved_path);
+}*/
+
 #define MAXARGS 128
 
 int parsecmd(char **argv, int *rightpipe) {
@@ -181,8 +304,22 @@ void runcmd(char *s) {
 		return;
 	}
 	argv[argc] = 0;
+	
+	//////////
+	if (strcmp(argv[0], "pwd") == 0) {
+        	do_pwd(argc, argv);
+        	return;
+    	}
+    	else if (strcmp(argv[0], "cd") == 0) {
+       		do_cd(argc, argv);
+        	return;
+   	}
+    	char resolved_cmd_path[MAXPATHLEN];
+   	resolve_path(argv[0], resolved_cmd_path);
+	////////////
 
-	int child = spawn(argv[0], argv);
+	//int child = spawn(argv[0], argv);
+	int child = spawn(resolved_cmd_path, argv);
 	close_all();
 	if (child >= 0) {
 		wait(child);

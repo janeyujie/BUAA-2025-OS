@@ -250,6 +250,7 @@ int sys_exofork(void) {
 	/* Exercise 4.9: Your code here. (4/4) */
 	e->env_status = ENV_NOT_RUNNABLE;
 	e->env_pri = curenv->env_pri;
+	//strcpy(e->env_cwd, curenv->env_cwd);
 	return e->env_id;
 }
 
@@ -525,6 +526,30 @@ int sys_read_dev(u_int va, u_int pa, u_int len) {
 	return 0;
 }
 
+int sys_get_cwd(u_int va_buf, u_int len) {
+	int r;
+	if (len > 256) {
+		len = 256;
+	}
+
+	if ((r = user_mem_check(curenv, (void *)va_buf, len, PTE_V|PTE_D)) < 0) {
+		return r;
+	}
+
+	strcpy((char *)va_buf, curenv->env_cwd);
+	return 0;
+}
+int sys_set_cwd(u_int va_path) {
+	int r;
+	char path_buf[256];
+	if ((r = strcpy_from_user(path_buf, (void *)va_path, sizeof(path_buf))) < 0) {
+		return r;
+	}
+
+	strcpy(curenv->env_cwd, path_buf);
+	return 0;
+}
+
 void *syscall_table[MAX_SYSNO] = {
     [SYS_putchar] = sys_putchar,
     [SYS_print_cons] = sys_print_cons,
@@ -544,6 +569,8 @@ void *syscall_table[MAX_SYSNO] = {
     [SYS_cgetc] = sys_cgetc,
     [SYS_write_dev] = sys_write_dev,
     [SYS_read_dev] = sys_read_dev,
+    [SYS_get_cwd] = sys_get_cwd,
+    [SYS_set_cwd] = sys_set_cwd,
 };
 
 /* Overview:

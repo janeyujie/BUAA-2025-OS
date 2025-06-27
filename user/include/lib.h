@@ -119,6 +119,10 @@ int remove(const char *path);
 int ftruncate(int fd, u_int size);
 int sync(void);
 
+int syscall_get_cwd(char *buf, u_int len);
+int syscall_set_cwd(const char *path);
+
+
 #define user_assert(x)                                                                             \
 	do {                                                                                       \
 		if (!(x))                                                                          \

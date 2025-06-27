@@ -318,6 +318,45 @@ void page_remove(Pde *pgdir, u_int asid, u_long va) {
 }
 /* End of Key Code "page_remove" */
 
+// 检查内存区域是否对用户进程有效
+int user_mem_check(struct Env *env, const void *va, size_t len, u_int perm) {
+	u_long start = (u_long)va;
+	u_long end = start+len;
+	Pte *pte;
+
+	if (start >= UTOP || end > UTOP || start > end) {
+		return -E_NO_FREE_ENV;
+	}
+
+	for(u_long i = ROUNDDOWN(start, PAGE_SIZE); i < end; i+=PAGE_SIZE) {
+		pgdir_walk(env->env_pgdir, i, 0, &pte);
+		if (pte == NULL || !(*pte & PTE_V)) {
+			return -E_BAD_ENV;
+		}
+		if ((perm & PTE_D) && !(*pte & PTE_D)) {
+			return -E_BAD_ENV;
+		}
+	}
+	return 0;
+}
+
+// 从用户空间中copy一个字符串到内核空间
+int strcpy_from_user(void *dst, const void *src, size_t max_len) {
+	char *d = dst;
+	const char *s = src;
+	for (size_t i = 0; i < max_len; ++i) {
+		if (user_mem_check(curenv, s+i, 1, PTE_V) < 0) {
+			return -E_BAD_ENV;
+		}
+		d[i] = s[i];
+		if (s[i] == '\0') {
+			return 0;
+		}
+	}
+	return -E_NO_MEM;
+}
+
+
 void physical_memory_manage_check(void) {
 	struct Page *pp, *pp0, *pp1, *pp2;
 	struct Page_list fl;

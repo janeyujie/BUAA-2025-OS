@@ -5,11 +5,12 @@ void mkdir(char *path, int flag) {
 
     // ---路径解析 ---
     char abs_path[MAXPATHLEN];
-    if (resolve_path(path, abs_path) < 0) {
+	printf("mkdir: path = %s\n",path);
+	if (resolve_path(path, abs_path) < 0) {
         user_panic("mkdir: failed to resolve path for '%s'\n", path);
         return;
     }
-
+	printf("mkdir: abs_path = %s\n",abs_path);
     if (flag == 0) { // 不带参数选项的
         // 使用 abs_path 而不是 path
         if ((fd = open(abs_path, O_RDONLY)) >= 0) {

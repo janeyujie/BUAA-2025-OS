@@ -268,7 +268,8 @@ int sync(void) {
 }
 
 void normalize_path(char *path) {
-    char *p = path; // p 是“写入”指针
+	char temp[1024];
+    char *p = temp; // p 是“写入”指针
     char *q = path; // q 是“读取”指针
     char *start = path;
 
@@ -293,16 +294,16 @@ void normalize_path(char *path) {
             continue;
         } else if (len == 2 && component[0] == '.' && component[1] == '.') { // 处理 "/../"
             // 回退p指针到上一个'/'
-            if (p > start + 1) { // 确保不在根目录下回退
+            if (p > temp + 1) { // 确保不在根目录下回退
                 p--;
-                while (p > start && *p != '/') {
+                while (p > temp && *p != '/') {
                     p--;
                 }
             }
             continue;
         } else { // 正常的路径部分
             // 如果需要，添加'/'分隔符
-            if (p > start && *(p - 1) != '/') {
+            if (p > temp && *(p - 1) != '/') {
                 *p++ = '/';
             }
             // 拷贝路径部分
@@ -312,7 +313,7 @@ void normalize_path(char *path) {
     }
 
     // 处理空路径（例如 "cd /../"）应为根目录
-    if (p == start) {
+    if (p == temp) {
         *p++ = '/';
     }
 
@@ -321,12 +322,14 @@ void normalize_path(char *path) {
 }
 
 int resolve_path(const char *rel_path, char *abs_path_buf) {
-    if (rel_path == NULL || abs_path_buf == NULL) {
+    if (rel_path == NULL) {
         return -E_INVAL;
     }
 
     if (rel_path[0] == '/') {
+	    debugf("rel_path = %s\n", rel_path);
         strcpy(abs_path_buf, rel_path);
+		debugf("abs_path = %s\n", abs_path_buf);
     } else {
         char current_cwd[MAXPATHLEN];
         if (syscall_get_cwd(current_cwd, sizeof(current_cwd)) < 0) {
@@ -339,7 +342,8 @@ int resolve_path(const char *rel_path, char *abs_path_buf) {
 	}
 	strcat(abs_path_buf, rel_path); 
     }
-    normalize_path(abs_path_buf);
+    //normalize_path(abs_path_buf);
+    debugf("normalized_path = %s\n",abs_path_buf);
     return 0;
 }
 

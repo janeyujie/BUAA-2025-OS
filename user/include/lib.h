@@ -121,7 +121,8 @@ int sync(void);
 
 int syscall_get_cwd(char *buf, u_int len);
 int syscall_set_cwd(const char *path);
-
+void normalize_path(char *path);
+int resolve_path(const char *rel_path, char *abs_path_buf);
 
 #define user_assert(x)                                                                             \
 	do {                                                                                       \

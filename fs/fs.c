@@ -647,10 +647,6 @@ int walk_path(char *path, struct File **pdir, struct File **pfile, char *lastele
 //  On success set *pfile to point at the file and return 0.
 //  On error return < 0.
 int file_open(char *path, struct File **file) {
-	if (strcmp(path, "/") == 0) {
-		*file = &super->s_root;
-		return 0;
-	}
 	return walk_path(path, 0, file, 0);
 }
 

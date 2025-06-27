@@ -141,10 +141,10 @@ static int do_cd(int argc, char **argv) {
 	}
 	strcat(resolved_path, target_path);
     }
-
+	printf("cd:path = %s\n", resolved_path);
     // 2. 规格化路径 (处理 . 和 ..)
     normalize_path(resolved_path);
-
+	printf("cd : normalized_path = %s\n", resolved_path);
     // 3. 验证路径
     struct Stat st;
     if ((stat(resolved_path, &st)) < 0) {

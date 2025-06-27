@@ -124,10 +124,10 @@ static int do_cd(int argc, char **argv) {
     }
 
     const char *target_path = (argc == 1) ? "/" : argv[1];
-    char original_input[256];
+    char original_input[MAXPATHLEN];
     if (argc > 1) strcpy(original_input, argv[1]);
 
-    char resolved_path[256];
+    char resolved_path[MAXPATHLEN];
     
     // 1. 将目标路径解析为绝对路径
     if (target_path[0] == '/') {
@@ -146,20 +146,16 @@ static int do_cd(int argc, char **argv) {
     normalize_path(resolved_path);
 
     // 3. 验证路径
-    int fd;
-    if ((fd = open(resolved_path, O_RDONLY)) < 0) {
+    struct Stat st;
+    if ((stat(resolved_path, &st)) < 0) {
         printf("cd: The directory '%s' does not exist\n", (argc == 1) ? "/" : original_input);
         return 1;
     }
-   //struct Fd *fd_st = (struct Fd *)num2fd(fd);
-    struct Filefd *filefd_st = (struct Filefd *)num2fd(fd);
-	//printf("ftype=%d\n",filefd_st->f_file.f_type);
-	if (filefd_st->f_file.f_type != FTYPE_DIR) {
+	if (st.st_isdir == 0) {
         printf("cd: '%s' is not a directory\n", (argc == 1) ? "/" : original_input);
-        close(fd);
+     
         return 1;
     }
-    close(fd);
 
     // 4. 更新 CWD
     if (syscall_set_cwd(resolved_path) < 0) {

@@ -302,14 +302,6 @@ void runcmd(char *s) {
 	argv[argc] = 0;
 	
 	//////////
-	if (strcmp(argv[0], "pwd") == 0) {
-        	do_pwd(argc, argv);
-        	return;
-    	}
-    	else if (strcmp(argv[0], "cd") == 0) {
-       		do_cd(argc, argv);
-        	return;
-   	}
     	char resolved_cmd_path[MAXPATHLEN];
    	resolve_path(argv[0], resolved_cmd_path);
 	////////////
@@ -409,6 +401,18 @@ int main(int argc, char **argv) {
 		if (echocmds) {
 			printf("# %s\n", buf);
 		}
+		
+		char *argv_cmd[MAXARGS];
+		int rightpipe;
+		int argc_cmd = parsecmd(argv_cmd, &rightpipe);
+		if (argc_cmd == 0) continue;
+		argv_cmd[argc_cmd] = 0;
+		if (strcmp(argv_cmd[0], "cd") == 0) {
+			do_cd(argc_cmd, argv_cmd);
+		} else if(strcmp(argv_cmd[0], "pwd") == 0) {
+			do_pwd(argc_cmd, argv_cmd);
+		} else {
+
 		if ((r = fork()) < 0) {
 			user_panic("fork: %d", r);
 		}
@@ -417,6 +421,7 @@ int main(int argc, char **argv) {
 			exit();
 		} else {
 			wait(r);
+		}
 		}
 	}
 	return 0;
